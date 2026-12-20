@@ -1,0 +1,85 @@
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, Share2, Download, Headphones } from 'lucide-react';
+import { useArchive } from '../context/ArchiveContext';
+
+export default function SermonDetailPage() {
+  const { id } = useParams();
+  const { sermons, setNowPlaying } = useArchive();
+  const sermon = sermons.find((s) => s.id === id);
+
+  if (!sermon) {
+    return (
+      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+        <h1 className="text-xl font-bold text-slate-900">Sermon Not Found</h1>
+        <Link to="/" className="mt-4 inline-block text-sm font-medium text-emerald-700 hover:underline">
+          ← Back to Archive
+        </Link>
+      </div>
+    );
+  }
+
+  const shareUrl = window.location.href;
+  const whatsappLink = `https://wa.me/?text=${encodeURIComponent(
+    `Listen to "${sermon.title}" (${sermon.series}): ${shareUrl}`
+  )}`;
+
+  return (
+    <article className="mx-auto max-w-3xl space-y-6">
+      <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-900">
+        <ArrowLeft size={16} /> Back to Archive
+      </Link>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+          {sermon.series}
+        </p>
+        <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">{sermon.title}</h1>
+        <p className="mt-2 text-sm text-slate-500">
+          {sermon.speaker} · {sermon.date} · {sermon.duration}
+        </p>
+
+        <div className="mt-6">
+          {sermon.type === 'video' ? (
+            <video
+              controls
+              src={sermon.mediaUrl}
+              className="aspect-video w-full rounded-xl bg-black"
+            />
+          ) : (
+            <div className="space-y-3 rounded-xl bg-slate-50 p-4 border border-slate-200">
+              <audio controls src={sermon.mediaUrl} className="w-full" />
+              <button
+                onClick={() => setNowPlaying(sermon)}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 hover:underline"
+              >
+                <Headphones size={14} /> Continue playing in mini-player while browsing
+              </button>
+            </div>
+          )}
+        </div>
+
+        <p className="mt-6 text-sm leading-relaxed text-slate-700">{sermon.summary}</p>
+
+        <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-100 pt-5">
+          <a
+            href={whatsappLink}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+          >
+            <Share2 size={15} /> Share to WhatsApp
+          </a>
+          <a
+            href={sermon.mediaUrl}
+            download
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <Download size={15} /> Open / Download File
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
