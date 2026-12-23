@@ -23,7 +23,7 @@ export default function Navbar() {
           <NavLink to="/about" className={navLinkClass}>About</NavLink>
           <NavLink
             to="/admin"
-            className="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700"
+            className="rounded-lg bg-slate-900 px-1.5 py-1 text-sm font-medium text-white hover:bg-slate-700"
           >
             Admin
           </NavLink>
