@@ -67,9 +67,21 @@ export default function SermonDetailPage() {
           {sermon.series}
         </p>
         <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">{sermon.title}</h1>
-        <p className="mt-2 text-sm text-slate-500">
-          {sermon.speaker} · {sermon.date} · {sermon.duration}
-        </p>
+        <div className="mt-3 flex items-center gap-3 text-sm text-slate-500">
+          {sermon.speakerAvatar && (
+            <img
+              src={sermon.speakerAvatar}
+              alt={sermon.speaker}
+              className="h-13 w-13 shrink-0 rounded-full border border-slate-200 object-cover object-top"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          )}
+          <p>
+            {sermon.speaker} · {sermon.date} · {sermon.duration}
+          </p>
+        </div>
 
         <div className="mt-6">
             {sermon.type === 'video' ? (
