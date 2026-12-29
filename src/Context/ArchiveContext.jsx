@@ -1,8 +1,8 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { seedSermons } from '../data/seedSermons';
+import { createContext, useContext, useEffect, useState } from "react";
+import { seedSermons } from "../data/seedSermons";
 
 const ArchiveContext = createContext(null);
-const STORAGE_KEY = 'sermon_archive_mvp_v1';
+const STORAGE_KEY = "sermon_archive_mvp_v1";
 
 export function ArchiveProvider({ children }) {
   const [sermons, setSermons] = useState(() => {
@@ -11,7 +11,6 @@ export function ArchiveProvider({ children }) {
   });
 
   const [nowPlaying, setNowPlaying] = useState(null);
-  
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(sermons));
@@ -47,6 +46,6 @@ export function ArchiveProvider({ children }) {
 
 export function useArchive() {
   const ctx = useContext(ArchiveContext);
-  if (!ctx) throw new Error('useArchive must be used inside ArchiveProvider');
+  if (!ctx) throw new Error("useArchive must be used inside ArchiveProvider");
   return ctx;
 }
