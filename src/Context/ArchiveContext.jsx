@@ -11,6 +11,7 @@ export function ArchiveProvider({ children }) {
   });
 
   const [nowPlaying, setNowPlaying] = useState(null);
+  
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(sermons));

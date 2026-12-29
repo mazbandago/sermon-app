@@ -1,6 +1,39 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Share2, Download, Headphones } from 'lucide-react';
-import { useArchive } from '../context/ArchiveContext';
+import { useArchive } from '../Context/ArchiveContext';
+
+const getYouTubeEmbedUrl = (url) => {
+  if (!url) return "";
+
+  try {
+    const parsedUrl = new URL(url);
+    const hostname = parsedUrl.hostname.toLowerCase();
+
+    let videoId = "";
+
+    if (hostname === "youtu.be") {
+      videoId = parsedUrl.pathname.split("/")[1];
+    } else if (
+      hostname === "youtube.com" ||
+      hostname === "www.youtube.com" ||
+      hostname === "m.youtube.com"
+    ) {
+      if (parsedUrl.pathname === "/watch") {
+        videoId = parsedUrl.searchParams.get("v");
+      } else if (parsedUrl.pathname.startsWith("/embed/")) {
+        videoId = parsedUrl.pathname.split("/")[2];
+      }
+    }
+
+    if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId || "")) {
+      return "";
+    }
+
+    return `https://www.youtube.com/embed/${videoId}`;
+  } catch {
+    return "";
+  }
+};
 
 export default function SermonDetailPage() {
   const { id } = useParams();
@@ -39,13 +72,24 @@ export default function SermonDetailPage() {
         </p>
 
         <div className="mt-6">
-          {sermon.type === 'video' ? (
-            <video
-              controls
-              src={sermon.mediaUrl}
-              className="aspect-video w-full rounded-xl bg-black"
-            />
-          ) : (
+            {sermon.type === 'video' ? (
+              getYouTubeEmbedUrl(sermon.mediaUrl) ? (
+                <iframe
+                  src={getYouTubeEmbedUrl(sermon.mediaUrl)}
+                  title={sermon.title}
+                  className="aspect-video w-full rounded-xl bg-black"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
+              ) : (
+                <video
+                  controls
+                  src={sermon.mediaUrl}
+                  className="aspect-video w-full rounded-xl bg-black"
+                />
+              )
+            ) : (
             <div className="space-y-3 rounded-xl bg-slate-50 p-4 border border-slate-200">
               <audio controls src={sermon.mediaUrl} className="w-full" />
               <button

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { FolderOpen } from 'lucide-react';
-import { useArchive } from '../context/ArchiveContext';
+import { useArchive } from '../Context/ArchiveContext';
 
 export default function SeriesPage() {
   const { sermons } = useArchive();

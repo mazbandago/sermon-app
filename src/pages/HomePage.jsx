@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
-import { useArchive } from '../context/ArchiveContext';
+import { useArchive } from '../Context/ArchiveContext';
 import SermonCard from '../components/SermonCard';
 
 export default function HomePage() {

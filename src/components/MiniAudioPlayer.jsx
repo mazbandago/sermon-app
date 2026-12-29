@@ -1,5 +1,5 @@
 import { X, Headphones } from 'lucide-react';
-import { useArchive } from '../context/ArchiveContext';
+import { useArchive } from '../Context/ArchiveContext';
 
 export default function MiniAudioPlayer() {
   const { nowPlaying, setNowPlaying } = useArchive();

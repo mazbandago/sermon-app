@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Trash2, PlusCircle } from 'lucide-react';
-import { useArchive } from '../context/ArchiveContext';
+import { useArchive } from '../Context/ArchiveContext';
 
 const emptyForm = {
   title: '',
