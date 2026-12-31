@@ -37,8 +37,25 @@ const getYouTubeEmbedUrl = (url) => {
 
 export default function SermonDetailPage() {
   const { id } = useParams();
-  const { sermons, setNowPlaying } = useArchive();
-  const sermon = sermons.find((s) => s.id === id);
+  const { sermons, loading, error, setNowPlaying } = useArchive();
+
+  if (loading) {
+    return (
+      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+        Loading sermon...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="rounded-xl border border-rose-200 bg-white p-8 text-center text-sm text-rose-600">
+        {error}
+      </div>
+    );
+  }
+
+  const sermon = sermons.find((s) => String(s.id) === String(id));
 
   if (!sermon) {
     return (
