@@ -24,18 +24,49 @@ const emptyForm = {
 };
 
 export default function AdminPage() {
-  const { sermons, addSermon, deleteSermon } = useArchive();
+  const { sermons, loading, error, addSermon, deleteSermon } = useArchive();
   const [form, setForm] = useState(emptyForm);
+  const [submitting, setSubmitting] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+  const [feedback, setFeedback] = useState(null); // { type: 'success' | 'error', text: string }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.title || !form.series || !form.mediaUrl) return;
+    setSubmitting(true);
+    setFeedback(null);
+    try {
+      await addSermon({
+        ...form,
+        speakerAvatar: form.speakerAvatar.trim() || '/speakers/ustarz.jpg',
+      });
+      setForm(emptyForm);
+      setFeedback({ type: 'success', text: 'Recording saved to Supabase.' });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err?.message || 'Could not save recording to Supabase.',
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
-    addSermon({
-      ...form,
-      speakerAvatar: form.speakerAvatar.trim() || '/speakers/ustarz.jpg',
-    });
-    setForm(emptyForm);
+  const handleDelete = async (id) => {
+    setDeletingId(id);
+    setFeedback(null);
+
+    try {
+      await deleteSermon(id);
+      setFeedback({ type: 'success', text: 'Recording deleted from Supabase.' });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err?.message || 'Could not delete recording.',
+      });
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const handlePresetChange = (e) => {
@@ -54,6 +85,18 @@ export default function AdminPage() {
           Speaker avatars reference files inside <code className="rounded bg-slate-200 px-1 py-0.5 text-xs">public/speakers/</code> as text paths.
         </p>
       </div>
+
+      {feedback && (
+        <div
+          className={`rounded-xl border px-4 py-3 text-sm ${
+            feedback.type === 'success'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+              : 'border-rose-200 bg-rose-50 text-rose-800'
+          }`}
+        >
+          {feedback.text}
+        </div>
+      )}
 
       <form
         onSubmit={handleSubmit}
@@ -163,45 +206,55 @@ export default function AdminPage() {
 
         <button
           type="submit"
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 sm:col-span-2"
+          disabled={submitting}
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60 sm:col-span-2"
         >
-          <PlusCircle size={16} /> Save Recording to Archive
+          <PlusCircle size={16} />
+          {submitting ? 'Saving to Supabase...' : 'Save Recording to Archive'}
         </button>
       </form>
 
       <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="mb-4 text-lg font-semibold text-slate-900">Manage Recordings ({sermons.length})</h2>
-        <div className="divide-y divide-slate-100">
-          {sermons.map((sermon) => (
-            <div key={sermon.id} className="flex items-center justify-between gap-4 py-3">
-              <div className="flex items-center gap-3">
-                {sermon.speakerAvatar && (
-                  <img
-                    src={sermon.speakerAvatar}
-                    alt={sermon.speaker}
-                    className="h-9 w-9 shrink-0 rounded-full border border-slate-200 object-cover object-top"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
-                )}
-                <div>
-                  <p className="text-sm font-medium text-slate-900">{sermon.title}</p>
-                  <p className="text-xs text-slate-500">
-                    {sermon.speaker} · {sermon.series} · {sermon.type.toUpperCase()} · {sermon.date}
-                  </p>
+        {loading ? (
+          <p className="text-sm text-slate-500">Loading recordings...</p>
+        ) : error ? (
+          <p className="text-sm text-rose-600">Failed to load recordings: {error}</p>
+        ) : (
+          <div className="divide-y divide-slate-100">
+            {sermons.map((sermon) => (
+              <div key={sermon.id} className="flex items-center justify-between gap-4 py-3">
+                <div className="flex items-center gap-3">
+                  {sermon.speakerAvatar && (
+                    <img
+                      src={sermon.speakerAvatar}
+                      alt={sermon.speaker}
+                      className="h-9 w-9 shrink-0 rounded-full border border-slate-200 object-cover object-top"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                    />
+                  )}
+                  <div>
+                    <p className="text-sm font-medium text-slate-900">{sermon.title}</p>
+                    <p className="text-xs text-slate-500">
+                      {sermon.speaker} · {sermon.series} · {sermon.type.toUpperCase()} · {sermon.date}
+                    </p>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  disabled={deletingId === sermon.id}
+                  onClick={() => handleDelete(sermon.id)}
+                  className="rounded-lg p-2 text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+                  title="Delete recording"
+                >
+                  <Trash2 size={16} />
+                </button>
               </div>
-              <button
-                onClick={() => deleteSermon(sermon.id)}
-                className="rounded-lg p-2 text-rose-600 hover:bg-rose-50"
-                title="Delete recording"
-              >
-                <Trash2 size={16} />
-              </button>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
