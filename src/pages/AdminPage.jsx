@@ -55,7 +55,6 @@ export default function AdminPage() {
   const handleDelete = async (id) => {
     setDeletingId(id);
     setFeedback(null);
-
     try {
       await deleteSermon(id);
       setFeedback({ type: 'success', text: 'Recording deleted from Supabase.' });
